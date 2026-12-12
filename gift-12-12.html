@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>hopee</title>
+<meta name="claude:search" content="صفحة هدية مفاجأة. فيها علبة هدية محمية بباسورد، وبعد فتحها تظهر رسالة تهنئة مع قصاصات ملونة. شكلها ليلي بنجوم ولمسات ذهبية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#1b1446;--bg2:#4a1d6b;--gold:#ffd166;--pink:#ff6fae;--card:rgba(255,255,255,.1);--text:#fff}
+@media (prefers-color-scheme: dark){:root{--bg1:#1b1446;--bg2:#4a1d6b}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Cairo',Tahoma,sans-serif;color:var(--text);background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg1) 70%);overflow:hidden;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.stars{position:fixed;inset:0;pointer-events:none}
+.stars i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:tw 2.5s infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:1}}
+.wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.date{font-weight:900;font-size:56px;letter-spacing:2px;background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+h2{margin:0;font-size:22px;font-weight:700}
+.gift{position:relative;width:170px;height:170px;margin:6px 0;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.box{position:absolute;bottom:0;left:10px;right:10px;height:110px;background:var(--pink);border-radius:8px}
+.lid{position:absolute;top:22px;left:0;right:0;height:46px;background:#ff8cc0;border-radius:8px;transition:transform .3s}
+.rib{position:absolute;left:50%;width:26px;margin-left:-13px;background:var(--gold)}
+.rib.a{top:22px;height:148px;z-index:1}
+.bow{position:absolute;top:2px;left:50%;margin-left:-26px;font-size:46px;z-index:2;transition:transform .3s}
+.open .rib.a{top:60px;height:110px;border-radius:0 0 0 0}
+.open .lid,.open .bow{transform:translateY(-70px) rotate(-12deg)}
+.open .gift{animation:none}
+#lock{display:flex;flex-direction:column;align-items:center;gap:14px}
+input{width:min(280px,80vw);padding:13px 18px;border-radius:30px;border:2px solid transparent;font:inherit;text-align:center;background:#fff;color:#333;outline:none}
+input:focus{border-color:var(--gold)}
+button{font:inherit;font-weight:700;padding:12px 34px;border:0;border-radius:30px;color:#3b1a00;background:linear-gradient(90deg,var(--gold),#ffb347);cursor:pointer}
+.hint{font-size:13px;opacity:.75;min-height:20px}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#msg{display:none;max-width:420px;background:var(--card);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:22px 20px;backdrop-filter:blur(6px);animation:pop .4s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#msg h3{margin:0 0 10px;font-size:26px;color:var(--gold)}
+#msg p{margin:0;line-height:1.9;font-size:17px}
+@keyframes pop{from{transform:scale(.5) translateY(30px);opacity:0}70%{transform:scale(1.06)}}
+#msg{box-shadow:0 0 50px rgba(255,209,102,.35)}
+.gift.wiggle{animation:wig .45s}
+@keyframes wig{20%{transform:rotate(-9deg) scale(1.06)}45%{transform:rotate(9deg) scale(1.1)}70%{transform:rotate(-6deg) scale(1.08)}}
+@keyframes wi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fh{position:fixed;bottom:-40px;z-index:1;pointer-events:none;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+canvas{position:fixed;inset:0;z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<canvas id="c"></canvas>
+<div class="wrap" id="wrap">
+  <div class="gift" id="gift"><div class="box"></div><div class="rib a"></div><div class="lid"></div><div class="bow">🎀</div></div>
+  <div id="lock">
+    <input id="pw" type="password" placeholder="اكتبي الباسورد" inputmode="numeric" autocomplete="off">
+    <button id="go">افتحي الهدية</button>
+  </div>
+  <div id="msg">
+    <p dir="ltr">I just wanted to say that you deserve all the happiness in the world. I hope your days are always filled with smiles, beautiful moments, and moments that make your heart happy. Never forget how amazing you are, and keep smiling. You deserve it! ❤️</p>
+  </div>
+</div>
+<script>
+var PASSWORD="1212";
+var s=document.getElementById('stars');
+for(var i=0;i<60;i++){var d=document.createElement('i');d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=Math.random()*2.5+'s';s.appendChild(d)}
+var cv=document.getElementById('c'),cx=cv.getContext('2d'),P=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function boom(){var cl=['#ffd166','#ff6fae','#6ee7ff','#b5ff8a','#fff'];
+for(var i=0;i<160;i++)P.push({x:innerWidth/2,y:innerHeight/2.2,vx:(Math.random()-.5)*14,vy:Math.random()*-13-2,c:cl[i%5],s:Math.random()*7+3,l:140+Math.random()*60});
+if(P.length<=160)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);
+P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l--;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*.6);return p.l>0});
+if(P.length)requestAnimationFrame(tick)}
+function openIt(){
+var v=document.getElementById('pw').value.trim();
+if(v!==PASSWORD){var l=document.getElementById('lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');return}
+document.getElementById('lock').style.display='none';document.getElementById('gift').classList.add('wiggle');setTimeout(reveal,450)}
+function reveal(){document.getElementById('gift').classList.remove('wiggle');document.getElementById('wrap').classList.add('open');
+document.getElementById('lock').style.display='none';
+var g=document.getElementById('gift');g.style.transition='opacity .25s';setTimeout(function(){g.style.opacity=0;setTimeout(function(){g.style.display='none'},250)},300);
+document.getElementById('msg').style.display='block';
+boom();setTimeout(boom,450);words();hearts()}
+function words(){var p=document.querySelector('#msg p');var t=p.textContent.trim().split(/\s+/);p.innerHTML='';t.forEach(function(w,i){var s=document.createElement('span');s.textContent=w+' ';s.style.cssText='opacity:0;display:inline-block;white-space:pre;animation:wi .4s forwards;animation-delay:'+(.25+i*.04)+'s';p.appendChild(s)})}
+function hearts(){var e=['❤️','💛','✨','💖','🌸'],n=0;var iv=setInterval(function(){var h=document.createElement('span');h.className='fh';h.textContent=e[n%5];h.style.left=Math.random()*100+'%';h.style.fontSize=(16+Math.random()*18)+'px';h.style.animationDuration=(4+Math.random()*3)+'s';document.body.appendChild(h);setTimeout(function(){h.remove()},7000);if(++n>60)clearInterval(iv)},250)}
+document.getElementById('go').addEventListener('click',openIt);
+document.getElementById('pw').addEventListener('keydown',function(e){if(e.key==='Enter')openIt()});
+</script>
+</body>
+</html>
